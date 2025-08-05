@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guard Installer</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      background: #0a0f12;
+      color: #d0f9d8;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    #container {
+      text-align: center;
+      max-width: 420px;
+      padding: 40px 50px 50px 50px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #122420, #1b352a);
+      box-shadow:
+        0 8px 30px rgba(0,255,128,0.25),
+        inset 0 2px 6px rgba(255,255,255,0.07);
+    }
+
+    /* LOCK */
+
+    #lock {
+      position: relative;
+      width: 140px;
+      height: 180px;
+      margin: 0 auto 50px auto;
+      perspective: 600px;
+    }
+    #lock .shackle {
+      position: absolute;
+      top: 15px;
+      left: 40px;
+      width: 60px;
+      height: 80px;
+      border: 7px solid #00ff88;
+      border-bottom: none;
+      border-radius: 35px 35px 0 0;
+      transform-origin: center bottom;
+      filter: drop-shadow(0 0 8px #00ff88);
+      animation: unlockRotate 2.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+      box-sizing: border-box;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      background: transparent;
+      z-index: 2;
+    }
+    #lock .body {
+      position: absolute;
+      bottom: 0;
+      left: 27px;
+      width: 86px;
+      height: 100px;
+      background: #00ff88;
+      border-radius: 18px 18px 20px 20px;
+      box-shadow:
+        0 0 25px #00ff88,
+        inset 0 2px 8px #7cffb2;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      z-index: 1;
+      border: 4px solid #00ff88;
+      border-top: 10px solid #00ff88;
+    }
+
+    @keyframes unlockRotate {
+      0%   { transform: rotateX(0deg) rotateZ(0deg); }
+      50%  { transform: rotateX(45deg) rotateZ(-40deg); }
+      100% { transform: rotateX(90deg) rotateZ(-120deg) translateX(-45px) translateY(-20px); opacity: 0.95; }
+    }
+
+    /* STEPS */
+
+    #steps {
+      font-size: 22px;
+      line-height: 1.6;
+      font-weight: 600;
+      color: #8afaae;
+    }
+
+    .step {
+      margin: 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      filter: drop-shadow(0 0 6px #00ff88);
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    .loader {
+      width: 28px;
+      height: 28px;
+      border: 4px solid #00ff88;
+      border-top: 4px solid transparent;
+      border-radius: 50%;
+      animation: spin 1.1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .checkmark {
+      font-size: 28px;
+      color: #00ff88;
+      user-select: none;
+      animation: popIn 0.3s ease forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* FINAL MESSAGE */
+
+    #final {
+      margin-top: 45px;
+      font-size: 17.5px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: #b9f8b8;
+      display: none;
+      user-select: text;
+    }
+
+    #final strong {
+      color: #00ff88;
+      font-weight: 700;
+    }
+
+    #buttons {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .btn {
+      background: linear-gradient(145deg, #00ff88, #005522);
+      color: #0a0f12;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      box-shadow:
+        0 4px 14px #00ff8844,
+        inset 0 -2px 6px #007732;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      user-select: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn:hover {
+      background: linear-gradient(145deg, #00ffa5, #008844);
+      box-shadow:
+        0 6px 20px #00ffcc88,
+        inset 0 -3px 8px #00cc7744;
+      color: #002200;
+    }
+
+    /* Countdown */
+
+    #countdown {
+      margin-top: 26px;
+      font-size: 16px;
+      color: #77dd77cc;
+      font-weight: 600;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="container">
+  <div id="lock">
+    <div class="shackle"></div>
+    <div class="body"></div>
+  </div>
+
+  <div id="steps" style="display:none;">
+    <div class="step">Loading Player Data... <span class="loader"></span></div>
+    <div class="step">Loading Parcel Data... <span class="loader"></span></div>
+    <div class="step">Loading Hieroglyph Servers... <span class="loader"></span></div>
+  </div>
+
+  <div id="final">
+    <p>Your account has been successfully granted the <strong>Lightning App Whitelisting</strong>.</p>
+    <p>Please open the <strong>"Director"</strong> plugin inside Roblox Studio to access and use the app.</p>
+    <p>If you encounter any issues, report them on our support channel.</p>
+    <p>For detailed information, check out our support documents.</p>
+    <p><em>This window will automatically close in <span id="countdown">30</span> seconds.</em></p>
+
+    <div id="buttons">
+      <a class="btn" href="https://discord.com/channels/1387308426601955328/1391209595137036390" target="_blank" rel="noopener noreferrer">Support Channel</a>
+      <a class="btn" href="https://hieroglyph-1.gitbook.io/hieroglyph" target="_blank" rel="noopener noreferrer">Support Documents</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  setTimeout(() => {
+    const lock = document.getElementById('lock');
+    lock.style.animation = 'fadeOutLock 1s forwards';
+    setTimeout(() => lock.style.display = 'none', 1000);
+
+    const steps = document.getElementById('steps');
+    steps.style.display = 'block';
+
+    const stepElems = steps.querySelectorAll('.step');
+
+    stepElems.forEach((step, i) => {
+      setTimeout(() => {
+        const loader = step.querySelector('.loader');
+        loader.outerHTML = '<span class="checkmark">✔</span>';
+        if (i === stepElems.length - 1) {
+          setTimeout(() => {
+            steps.style.display = 'none';
+            const final = document.getElementById('final');
+            final.style.display = 'block';
+            startCountdown();
+          }, 900);
+        }
+      }, 1400 * (i + 1));
+    });
+  }, 2500);
+
+  const styleEl = document.createElement('style');
+  styleEl.textContent = `
+    @keyframes fadeOutLock {
+      to { opacity: 0; transform: translateY(-40px) scale(0.8); }
+    }
+  `;
+  document.head.appendChild(styleEl);
+
+  function startCountdown() {
+    const countdownEl = document.getElementById('countdown');
+    let seconds = 30;
+
+    const interval = setInterval(() => {
+      seconds--;
+      countdownEl.textContent = seconds;
+
+      if (seconds <= 0) {
+        clearInterval(interval);
+        window.close();
+      }
+    }, 1000);
+  }
+</script>
+
+</body>
+</html>
